@@ -1,0 +1,237 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
+@import "tailwindcss";
+
+:root {
+  --brand: #0F172A;
+  --surface: #F8FAFC;
+  --edge: rgba(15, 23, 42, 0.1);
+  --muted: #64748B;
+  --card-bg: rgba(15, 23, 42, 0.03);
+}
+
+html.dark, :root:not(.light) {
+  --brand: #FFFFFF;
+  --surface: #0D0D11;
+  --edge: rgba(255, 255, 255, 0.08);
+  --muted: #94A3B8;
+  --card-bg: rgba(255, 255, 255, 0.03);
+}
+
+html.light {
+  --brand: #0F172A;
+  --surface: #F8FAFC;
+  --edge: rgba(15, 23, 42, 0.1);
+  --muted: #64748B;
+  --card-bg: rgba(15, 23, 42, 0.03);
+  color-scheme: light;
+}
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  
+  --color-brand: var(--brand);
+  --color-surface: var(--surface);
+  --color-edge: var(--edge);
+  --color-muted: var(--muted);
+}
+
+@layer base {
+  body {
+    @apply bg-surface text-brand font-sans antialiased transition-colors duration-300;
+  }
+}
+
+/* Highly precise Light Mode class-based overrides list for absolute design layout consistency */
+html.light body {
+  background-color: #F8FAFC !important;
+  color: #0F172A !important;
+}
+
+html.light .bg-surface {
+  background-color: #F8FAFC !important;
+}
+
+html.light .bg-zinc-950:not(.keep-dark):not(.keep-dark *),
+html.light .bg-zinc-900:not(.keep-dark):not(.keep-dark *),
+html.light .bg-zinc-900\/50:not(.keep-dark):not(.keep-dark *),
+html.light .bg-black:not(.keep-dark):not(.keep-dark *) {
+  background-color: #FFFFFF !important;
+}
+
+html.light .bg-black\/40:not(.keep-dark):not(.keep-dark *),
+html.light .bg-black\/50:not(.keep-dark):not(.keep-dark *),
+html.light .bg-black\/60:not(.keep-dark):not(.keep-dark *),
+html.light .bg-black\/70:not(.keep-dark):not(.keep-dark *),
+html.light .bg-black\/80:not(.keep-dark):not(.keep-dark *),
+html.light .bg-black\/90:not(.keep-dark):not(.keep-dark *) {
+  background-color: rgba(15, 23, 42, 0.04) !important;
+}
+
+html.light .bg-white\/5:not(.keep-dark):not(.keep-dark *),
+html.light .bg-white\/10:not(.keep-dark):not(.keep-dark *) {
+  background-color: rgba(15, 23, 42, 0.04) !important;
+}
+
+html.light .glass-card:not(.keep-dark):not(.keep-dark *) {
+  background-color: #FFFFFF !important;
+  border-color: rgba(15, 23, 42, 0.08) !important;
+  box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04) !important;
+}
+
+html.light .border-white\/5:not(.keep-dark):not(.keep-dark *),
+html.light .border-white\/10:not(.keep-dark):not(.keep-dark *),
+html.light .border-white\/20:not(.keep-dark):not(.keep-dark *),
+html.light .border-edge:not(.keep-dark):not(.keep-dark *) {
+  border-color: rgba(15, 23, 42, 0.08) !important;
+}
+
+html.light .text-white:not(.keep-dark):not(.keep-dark *):not(.text-white-force):not(text):not(svg *):not(.btn-primary *):not(.btn-primary),
+html.light .text-brand {
+  color: #0F172A !important;
+}
+
+html.light .text-muted:not(.keep-dark):not(.keep-dark *),
+html.light .text-muted-foreground:not(.keep-dark):not(.keep-dark *) {
+  color: #475569 !important;
+}
+
+html.light .text-white\/60:not(.keep-dark):not(.keep-dark *),
+html.light .text-white\/70:not(.keep-dark):not(.keep-dark *),
+html.light .text-muted\/80:not(.keep-dark):not(.keep-dark *) {
+  color: #64748b !important;
+}
+
+html.light .hover\:bg-white\/5:hover:not(.keep-dark):not(.keep-dark *),
+html.light .hover\:bg-white\/10:hover:not(.keep-dark):not(.keep-dark *) {
+  background-color: rgba(15, 23, 42, 0.05) !important;
+}
+
+html.light .hover\:text-white:hover:not(.keep-dark):not(.keep-dark *) {
+  color: #0F172A !important;
+}
+
+html.light input:not(.keep-dark):not(.keep-dark *),
+html.light select:not(.keep-dark):not(.keep-dark *),
+html.light textarea:not(.keep-dark):not(.keep-dark *) {
+  background-color: #FFFFFF !important;
+  border-color: rgba(15, 23, 42, 0.12) !important;
+  color: #0F172A !important;
+}
+
+html.light .btn-primary {
+  background-color: #0F172A !important;
+  color: #FFFFFF !important;
+}
+
+html.light .btn-secondary {
+  border-color: rgba(15, 23, 42, 0.15) !important;
+  color: #0F172A !important;
+}
+
+html.light .btn-secondary:hover {
+  background-color: rgba(15, 23, 42, 0.03) !important;
+}
+
+/* Authoritative HTML select option colors inside browser drop-down overlays */
+select {
+  color-scheme: dark !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%23ffffff' stroke-width='3'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E") !important;
+  background-position: right 1rem center !important;
+  background-repeat: no-repeat !important;
+  background-size: 1rem !important;
+  padding-right: 2.5rem !important;
+  appearance: none !important;
+}
+
+html.light select {
+  color-scheme: light !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%230f172a' stroke-width='3'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E") !important;
+}
+
+select option {
+  background-color: #18181b !important;
+  color: #f4f4f5 !important;
+}
+
+html.light select option {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+}
+
+/* Ensure SVG text components inside colorful wheels remain perfectly high-contrast in light mode */
+html.light text.text-white,
+html.light svg text {
+  fill: #FFFFFF !important;
+  color: #FFFFFF !important;
+}
+
+/* Specific .keep-dark class to preserve responsive dark visuals on components under light mode */
+.keep-dark {
+  background-color: #0D0D11 !important;
+  color: #FFFFFF !important;
+}
+html.light .keep-dark {
+  background-color: #0D0D11 !important;
+  color: #FFFFFF !important;
+  border-color: rgba(255, 255, 255, 0.06) !important;
+}
+html.light .keep-dark h1,
+html.light .keep-dark h2,
+html.light .keep-dark h3,
+html.light .keep-dark h4,
+html.light .keep-dark p,
+html.light .keep-dark span,
+html.light .keep-dark label {
+  color: #FFFFFF !important;
+}
+html.light .keep-dark input,
+html.light .keep-dark select,
+html.light .keep-dark textarea {
+  background-color: rgba(255, 255, 255, 0.04) !important;
+  color: #FFFFFF !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+}
+html.light .keep-dark select option {
+  background-color: #0D0D11 !important;
+  color: #FFFFFF !important;
+}
+
+/* Modals, Drawers and floating headers */
+html.light .fixed.bg-surface\/80,
+html.light .bg-surface\/80 {
+  background-color: rgba(248, 250, 252, 0.85) !important;
+  border-color: rgba(15, 23, 42, 0.06) !important;
+}
+
+html.light .fixed.bg-surface,
+html.light .bg-surface {
+  background-color: #F8FAFC !important;
+}
+
+html.light .modal-form,
+html.light .fixed .bg-zinc-900,
+html.light .fixed .bg-surface {
+  background-color: #FFFFFF !important;
+  border-color: rgba(15, 23, 42, 0.1) !important;
+  color: #0F172A !important;
+}
+
+@layer components {
+  .glass-card {
+    @apply bg-black/5 dark:bg-white/[0.02] border border-edge backdrop-blur-sm rounded-xl overflow-hidden;
+  }
+  
+  .btn-primary {
+    @apply bg-brand text-surface px-6 py-2 rounded-full font-medium transition-all hover:opacity-90 active:scale-95 disabled:opacity-50;
+  }
+  
+  .btn-secondary {
+    @apply border border-edge text-brand px-6 py-2 rounded-full font-medium transition-all hover:bg-white/5 active:scale-95 disabled:opacity-50;
+  }
+
+  .input-field {
+    @apply bg-black/5 dark:bg-white/5 border border-edge rounded-lg px-4 py-2 outline-none focus:border-brand/40 transition-colors placeholder:text-muted;
+  }
+}
+

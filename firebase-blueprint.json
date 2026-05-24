@@ -1,0 +1,220 @@
+{
+  "entities": {
+    "Product": {
+      "title": "Product",
+      "description": "A Pokémon card product (single, pack, or booster box)",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "type": { "type": "string", "enum": ["pack", "box", "single"] },
+        "set": { "type": "string" },
+        "rarity": { "type": "string" },
+        "price": { "type": "number" },
+        "imageUrl": { "type": "string" },
+        "stock": { "type": "number" },
+        "description": { "type": "string" }
+      },
+      "required": ["name", "type", "price", "stock"]
+    },
+    "Wishlist": {
+      "title": "Wishlist",
+      "description": "User's product wishlist",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "productIds": { "type": "array", "items": { "type": "string" } }
+      },
+      "required": ["userId", "productIds"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Customer order history",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "productId": { "type": "string" },
+              "quantity": { "type": "number" },
+              "priceAtTime": { "type": "number" },
+              "name": { "type": "string" }
+            }
+          }
+        },
+        "totalAmount": { "type": "number" },
+        "status": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "items", "totalAmount", "status", "createdAt"]
+    },
+    "User": {
+      "title": "User",
+      "description": "User profile information",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "email": { "type": "string" },
+        "name": { "type": "string" },
+        "role": { "type": "string", "enum": ["admin", "customer"] },
+        "kdpezoBalance": { "type": "number" }
+      },
+      "required": ["id", "email", "role"]
+    },
+    "Highlight": {
+      "title": "Highlight",
+      "description": "Admin-posted achievement (pulls or big purchases)",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userName": { "type": "string" },
+        "cardName": { "type": "string" },
+        "imageUrl": { "type": "string" },
+        "type": { "type": "string", "enum": ["pull", "purchase"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userName", "cardName", "type", "createdAt"]
+    },
+    "News": {
+      "title": "News",
+      "description": "General shop updates and news items",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "content": { "type": "string" },
+        "date": { "type": "string", "format": "date-time" },
+        "imageUrl": { "type": "string" }
+      },
+      "required": ["title", "content", "date"]
+    },
+    "Auction": {
+      "title": "Auction",
+      "description": "Pokémon Card Live Auction",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "cardName": { "type": "string" },
+        "imageUrl": { "type": "string" },
+        "set": { "type": "string" },
+        "rarity": { "type": "string" },
+        "startingBid": { "type": "number" },
+        "currentBid": { "type": "number" },
+        "highestBidderId": { "type": "string" },
+        "highestBidderName": { "type": "string" },
+        "endsAt": { "type": "number" },
+        "createdAt": { "type": "number" },
+        "status": { "type": "string", "enum": ["active", "ended"] },
+        "claimedBy": { "type": "string" }
+      },
+      "required": ["cardName", "imageUrl", "startingBid", "currentBid", "endsAt", "createdAt", "status"]
+    },
+    "Bid": {
+      "title": "Bid",
+      "description": "A bid on an individual card auction",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "auctionId": { "type": "string" },
+        "userId": { "type": "string" },
+        "userName": { "type": "string" },
+        "amount": { "type": "number" },
+        "createdAt": { "type": "number" }
+      },
+      "required": ["auctionId", "userId", "userName", "amount", "createdAt"]
+    },
+    "BinderCard": {
+      "title": "BinderCard",
+      "description": "Cards listed in the user trading card binder page",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "cardName": { "type": "string" },
+        "imageUrl": { "type": "string" },
+        "price": { "type": "number" },
+        "rarity": { "type": "string" },
+        "set": { "type": "string" },
+        "elementType": { "type": "string" },
+        "stock": { "type": "number" },
+        "description": { "type": "string" },
+        "createdAt": { "type": "number" }
+      },
+      "required": ["cardName", "imageUrl", "price", "rarity", "set", "elementType", "stock"]
+    },
+    "WheelPrize": {
+      "title": "WheelPrize",
+      "description": "Prize sectors configurable in the wheel of fortune",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "imageUrl": { "type": "string" },
+        "rarity": { "type": "string" },
+        "weight": { "type": "number" },
+        "description": { "type": "string" },
+        "createdAt": { "type": "number" }
+      },
+      "required": ["name", "imageUrl", "rarity", "weight"]
+    },
+    "AdminEmail": {
+      "title": "AdminEmail",
+      "description": "Whitelisted administrator email",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string" },
+        "addedBy": { "type": "string" },
+        "createdAt": { "type": "number" }
+      },
+      "required": ["email"]
+    }
+  },
+  "firestore": {
+    "products": {
+      "schema": "Product",
+      "description": "Collection of all Pokémon products"
+    },
+    "wishlists": {
+      "schema": "Wishlist",
+      "description": "User specific wishlists"
+    },
+    "orders": {
+      "schema": "Order",
+      "description": "Order history for all users"
+    },
+    "users": {
+      "schema": "User",
+      "description": "User profiles and roles"
+    },
+    "highlights": {
+      "schema": "Highlight",
+      "description": "Community pull highlights"
+    },
+    "news": {
+      "schema": "News",
+      "description": "General shop updates"
+    },
+    "auctions": {
+      "schema": "Auction",
+      "description": "Active and finished live card bidding"
+    },
+    "bids": {
+      "schema": "Bid",
+      "description": "Bidding logs history"
+    },
+    "binder_cards": {
+      "schema": "BinderCard",
+      "description": "Card listings available in the binder store page"
+    },
+    "wheel_prizes": {
+      "schema": "WheelPrize",
+      "description": "Prizes listed inside the Wheel Of Fortune game options"
+    },
+    "admin_emails": {
+      "schema": "AdminEmail",
+      "description": "Emails that are dynamically granted admin rights"
+    }
+  }
+}

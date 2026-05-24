@@ -1,0 +1,300 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // 1. Global safety net - default-deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- PRIMITIVE & REUSABLE GLOBAL HELPERS ---
+    
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isEmailVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        request.auth.token.email == 'jibonsayness@gmail.com' ||
+        exists(/databases/$(database)/documents/admin_emails/$(request.auth.token.email))
+      );
+    }
+
+    // --- ENTITY VALIDATION BLUEPRINTS ---
+
+    // Product Entity Definition
+    function isValidProduct(data) {
+      return data.keys().hasAll(['name', 'type', 'price', 'stock']) &&
+             data.name is string && data.name.size() > 0 && data.name.size() <= 200 &&
+             data.type is string && (data.type == 'pack' || data.type == 'box' || data.type == 'single') &&
+             data.price is number && data.price >= 0 &&
+             data.stock is number && data.stock >= 0 &&
+             (!('imageUrl' in data) || (data.imageUrl is string && data.imageUrl.size() <= 1000)) &&
+             (!('set' in data) || (data.set is string && data.set.size() <= 200)) &&
+             (!('rarity' in data) || (data.rarity is string && data.rarity.size() <= 100)) &&
+             (!('description' in data) || (data.description is string && data.description.size() <= 2000)) &&
+             (!('id' in data) || (data.id is string && data.id.size() <= 128));
+    }
+
+    // Wishlist Entity Definition
+    function isValidWishlist(data) {
+      return data.keys().hasAll(['userId', 'productIds']) &&
+             data.userId is string && data.userId.size() <= 128 &&
+             data.productIds is list && data.productIds.size() <= 500 &&
+             (data.productIds.size() == 0 || (data.productIds.size() > 0 && data.productIds[0] is string));
+    }
+
+    // Order Entity Definition
+    function isValidOrder(data) {
+      return data.keys().hasAll(['userId', 'items', 'totalAmount', 'status', 'createdAt']) &&
+             data.userId is string && data.userId.size() <= 128 &&
+             data.totalAmount is number && data.totalAmount >= 0 &&
+             data.status is string && data.status.size() <= 100 &&
+             data.status == 'completed' &&
+             data.items is list && data.items.size() <= 100 &&
+             (data.items.size() == 0 || (
+               data.items.size() > 0 && 
+               data.items[0].productId is string &&
+               data.items[0].quantity is number &&
+               data.items[0].priceAtTime is number &&
+               data.items[0].name is string
+             ));
+    }
+
+    // User Profile Definition
+    function isValidUser(data) {
+      return data.keys().hasAll(['id', 'email', 'role']) &&
+             data.id is string && data.id.size() <= 128 &&
+             data.email is string && data.email.size() <= 256 &&
+             data.role is string && (data.role == 'admin' || data.role == 'customer') &&
+             (!('name' in data) || (data.name is string && data.name.size() <= 256)) &&
+             (!('kdpezoBalance' in data) || (data.kdpezoBalance is number && data.kdpezoBalance >= 0));
+    }
+
+    // Highlight Entity Definition
+    function isValidHighlight(data) {
+      return data.keys().hasAll(['userName', 'cardName', 'type', 'createdAt']) &&
+             data.userName is string && data.userName.size() > 0 && data.userName.size() <= 100 &&
+             data.cardName is string && data.cardName.size() > 0 && data.cardName.size() <= 200 &&
+             data.type is string && (data.type == 'pull' || data.type == 'purchase') &&
+             (!('imageUrl' in data) || (data.imageUrl is string && data.imageUrl.size() <= 1000));
+    }
+
+    // News Entity Definition
+    function isValidNews(data) {
+      return data.keys().hasAll(['title', 'content', 'date']) &&
+             data.title is string && data.title.size() > 0 && data.title.size() <= 200 &&
+             data.content is string && data.content.size() > 0 && data.content.size() <= 5000 &&
+             data.date is number &&
+             (!('imageUrl' in data) || (data.imageUrl is string && data.imageUrl.size() <= 1000));
+    }
+
+    // Auction Entity Definition
+    function isValidAuction(data) {
+      return data.keys().hasAll(['cardName', 'imageUrl', 'startingBid', 'currentBid', 'endsAt', 'createdAt', 'status']) &&
+             data.cardName is string && data.cardName.size() > 0 &&
+             data.imageUrl is string && data.imageUrl.size() > 0 &&
+             data.startingBid is number && data.startingBid >= 0 &&
+             data.currentBid is number && data.currentBid >= 0 &&
+             data.endsAt is number &&
+             data.createdAt is number &&
+             data.status is string && (data.status == 'active' || data.status == 'ended') &&
+             (!('set' in data) || data.set is string) &&
+             (!('rarity' in data) || data.rarity is string) &&
+             (!('highestBidderId' in data) || data.highestBidderId is string) &&
+             (!('highestBidderName' in data) || data.highestBidderName is string) &&
+             (!('claimedBy' in data) || data.claimedBy is string);
+    }
+
+    // Bid Entity Definition
+    function isValidBid(data) {
+      return data.keys().hasAll(['auctionId', 'userId', 'userName', 'amount', 'createdAt']) &&
+             data.auctionId is string &&
+             data.userId is string &&
+             data.userName is string &&
+             data.amount is number && data.amount > 0 &&
+             data.createdAt is number;
+    }
+
+    // BinderCard Entity Definition
+    function isValidBinderCard(data) {
+      return data.keys().hasAll(['cardName', 'imageUrl', 'price', 'rarity', 'set', 'elementType', 'stock']) &&
+             data.cardName is string && data.cardName.size() > 0 && data.cardName.size() <= 200 &&
+             data.imageUrl is string && data.imageUrl.size() > 0 && data.imageUrl.size() <= 1000 &&
+             data.price is number && data.price >= 0 &&
+             data.rarity is string && data.rarity.size() <= 100 &&
+             data.set is string && data.set.size() <= 200 &&
+             data.elementType is string && data.elementType.size() <= 100 &&
+             data.stock is number && data.stock >= 0 &&
+             (!('description' in data) || (data.description is string && data.description.size() <= 2000)) &&
+             (!('id' in data) || (data.id is string && data.id.size() <= 128)) &&
+             (!('createdAt' in data) || (data.createdAt is number));
+    }
+
+    // WheelPrize Entity Definition
+    function isValidWheelPrize(data) {
+      return data.keys().hasAll(['name', 'imageUrl', 'rarity', 'weight']) &&
+             data.name is string && data.name.size() > 0 && data.name.size() <= 200 &&
+             data.imageUrl is string && data.imageUrl.size() > 0 && data.imageUrl.size() <= 1000 &&
+             data.rarity is string && data.rarity.size() <= 100 &&
+             data.weight is number && data.weight >= 0 &&
+             (!('description' in data) || (data.description is string && data.description.size() <= 2000)) &&
+             (!('id' in data) || (data.id is string && data.id.size() <= 128)) &&
+             (!('createdAt' in data) || (data.createdAt is number));
+    }
+
+    // --- COLLECTION PATH MATCHERS ---
+
+    // Products Collection
+    match /products/{productId} {
+      allow get: if true;
+      allow list: if true;
+      allow create: if isAdmin() && isValidProduct(incoming());
+      allow update: if (isAdmin() && isValidProduct(incoming())) ||
+                    (
+                      // Allow authenticated users to perform checkout stock adjustments only
+                      isSignedIn() &&
+                      isValidProduct(incoming()) &&
+                      incoming().diff(existing()).affectedKeys().hasOnly(['stock'])
+                    );
+      allow delete: if isAdmin();
+    }
+
+    // Wishlists Collection
+    match /wishlists/{wishlistId} {
+      allow get: if isSignedIn() && (wishlistId == request.auth.uid || isAdmin());
+      allow list: if false; // Avoid wide list scans on user wishlists
+      allow write: if isSignedIn() && wishlistId == request.auth.uid && isValidWishlist(incoming());
+    }
+
+    // Orders Collection
+    match /orders/{orderId} {
+      allow get: if isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow create: if isSignedIn() && 
+                    isValidId(orderId) &&
+                    incoming().userId == request.auth.uid && 
+                    incoming().createdAt == request.time &&
+                    isValidOrder(incoming());
+      allow update, delete: if isAdmin();
+    }
+
+    // Users Collection
+    match /users/{userId} {
+      allow get: if isSignedIn() && (userId == request.auth.uid || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isSignedIn() && 
+                    userId == request.auth.uid && 
+                    isValidUser(incoming()) && 
+                    (
+                      incoming().role == 'customer' ||
+                      (incoming().role == 'admin' && isAdmin())
+                    );
+      allow update: if (isAdmin() && isValidUser(incoming())) ||
+                    (
+                      isSignedIn() && 
+                      userId == request.auth.uid && 
+                      isValidUser(incoming()) && 
+                      incoming().role == existing().role // Role immutability for self-updates
+                    );
+      allow delete: if isAdmin();
+    }
+
+    // Highlights Collection
+    match /highlights/{highlightId} {
+      allow get: if true;
+      allow list: if true;
+      allow create: if isAdmin() && 
+                    isValidId(highlightId) &&
+                    incoming().createdAt == request.time && 
+                    isValidHighlight(incoming());
+      allow update: if isAdmin() && isValidHighlight(incoming());
+      allow delete: if isAdmin();
+    }
+
+    // News Collection
+    match /news/{newsId} {
+      allow get: if true;
+      allow list: if true;
+      allow create: if isAdmin() && 
+                    isValidId(newsId) &&
+                    isValidNews(incoming());
+      allow update: if isAdmin() && isValidNews(incoming());
+      allow delete: if isAdmin();
+    }
+
+    // Auctions Collection
+    match /auctions/{auctionId} {
+      allow get: if true;
+      allow list: if true;
+      allow create: if isAdmin() && 
+                    isValidId(auctionId) &&
+                    isValidAuction(incoming());
+      allow update: if (isAdmin() && isValidAuction(incoming())) ||
+                    (
+                      isSignedIn() && 
+                      isValidAuction(incoming())
+                    );
+      allow delete: if isAdmin();
+    }
+
+    // Bids Collection
+    match /bids/{bidId} {
+      allow get: if true;
+      allow list: if true;
+      allow create: if isSignedIn() && 
+                    isValidId(bidId) &&
+                    isValidBid(incoming());
+      allow update, delete: if isAdmin();
+    }
+
+    // Binder Cards Collection
+    match /binder_cards/{cardId} {
+      allow get: if true;
+      allow list: if true;
+      allow create: if isAdmin() && isValidBinderCard(incoming());
+      allow update: if (isAdmin() && isValidBinderCard(incoming())) ||
+                    (
+                      isSignedIn() && 
+                      isValidBinderCard(incoming()) &&
+                      incoming().diff(existing()).affectedKeys().hasOnly(['stock'])
+                    );
+      allow delete: if isAdmin();
+    }
+
+    // Wheel Prizes Collection
+    match /wheel_prizes/{prizeId} {
+      allow get: if true;
+      allow list: if true;
+      allow create: if isAdmin() && isValidWheelPrize(incoming());
+      allow update: if isAdmin() && isValidWheelPrize(incoming());
+      allow delete: if isAdmin();
+    }
+
+    // Admin Whitelisted Emails Collection
+    match /admin_emails/{emailId} {
+      allow get: if isAdmin();
+      allow list: if isAdmin();
+      allow create, update, delete: if isAdmin() && 
+                                    emailId == incoming().email &&
+                                    incoming().email is string &&
+                                    incoming().email.size() <= 256;
+    }
+  }
+}
